@@ -858,7 +858,7 @@ pub mod programs {
     /// <https://github.com/BurntSushi/ripgrep>
     async fn ripgrep(architecture: Architecture) -> ::anyhow::Result<()> {
         let name = "rg";
-        let version = "15.2.0";
+        let version = "16.0.0";
         let file = format!(
             "ripgrep-{version}-{architecture}-unknown-linux-{}",
             architecture.link_library()
