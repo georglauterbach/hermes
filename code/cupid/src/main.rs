@@ -625,7 +625,7 @@ pub mod programs {
     /// <https://github.com/bootandy/dust>
     async fn dust(architecture: Architecture) -> ::anyhow::Result<()> {
         let name = "dust";
-        let version = "1.2.7";
+        let version = "1.2.8";
         let file = format!("{name}-v{version}-{architecture}-unknown-linux-musl");
         let archive_type = ArchiveType::TarGz;
         let uri = format!(
