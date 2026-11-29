@@ -562,7 +562,7 @@ pub mod programs {
     /// <https://github.com/sharkdp/bat>
     async fn bat(architecture: Architecture) -> ::anyhow::Result<()> {
         let name = "bat";
-        let version = "0.26.1";
+        let version = "0.27.0";
         let file = format!("{name}-v{version}-{architecture}-unknown-linux-musl");
         let archive_type = ArchiveType::TarGz;
         let uri = format!(
