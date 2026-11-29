@@ -1,0 +1,78 @@
+[pretty]
+    commit-format =  %C(bold yellow)%H%C(auto)%d%n%C(reset)%an %C(white dim)[%ae]%n%C(reset)%ad %C(white dim)[%cr]%C(reset bold)%n%s%C(reset)%n%C(reset)
+    commit-format-full =  %C(bold yellow)%H%C(auto)%d%w(0,2,2)%n%C(magenta)%an%C(white dim) :: %C(reset)%ae%n%C(reset)%ad %C(white dim)[%cr]%C(reset bold)%n%n%s%C(reset)%n%+b%C(white dim)---------------------------------------%C(reset)
+
+[delta]
+    line-numbers = true
+    hyperlinks = true
+    hyperlinks-file-link-format = "vscodium://file/{path}:{line}"
+    side-by-side = 100
+    true-color = always
+
+    commit-regex = "^(|commit) "
+    start-folded = false
+
+    log-args = --pretty=commit-format
+    show-args = --pretty=commit-format-full
+    features = evergruv-dark
+
+    file-style = diffstat
+    file-decoration-style = omit
+
+    file-modified-label = *
+    file-added-label = +
+    file-copied-label = C
+    file-removed-label = -
+    file-renamed-label = >
+
+    hunk-header-style = normal dim
+    hunk-header-decoration-style = omit
+
+    line-numbers-left-format = "{nm:>4}┊"
+    line-numbers-right-format = "║ {np:>4}┊"
+    line-numbers-minus-style = red
+    line-numbers-plus-style = green
+
+    inline-hint-style = syntax
+
+[delta "evergruv-light"]
+    light = true
+    syntax-theme = evergruv-light
+
+    line-numbers-zero-style = grey
+    line-numbers-left-style = grey
+    line-numbers-right-style = grey
+
+    # TODO todo
+
+[delta "evergruv-dark"]
+    dark = true
+    syntax-theme = evergruv-dark
+
+    line-numbers-zero-style = grey dim
+    line-numbers-left-style = grey dim
+    line-numbers-right-style = grey dim
+
+    map-styles = bold purple => syntax "#33292C", bold cyan => syntax "#313329"
+
+    minus-style = syntax "#330200"
+    minus-empty-line-marker-style = normal "#330200"
+    minus-emph-style = syntax "#660300"
+    minus-non-emph-style = syntax auto
+
+    plus-style = syntax "#2B3300"
+    plus-empty-line-marker-style = normal "#2B3300"
+    plus-emph-style = syntax "#576600"
+    plus-non-emph-style = syntax auto
+
+    blame-code-style = syntax
+    blame-format = "{author:>18} ({commit:>8}) {timestamp:>13} "
+    blame-palette = "#141617" "#1D2021" "#262A2B" "#303738"
+
+    # TODO todo
+    #merge-conflict-begin-symbol = ⌃
+    #merge-conflict-end-symbol = ⌄
+    #merge-conflict-ours-diff-header-style = "#FABD2F" bold
+    #merge-conflict-theirs-diff-header-style = "#FABD2F" bold overline
+    #merge-conflict-ours-diff-header-decoration-style = ''
+    #merge-conflict-theirs-diff-header-decoration-style = ''

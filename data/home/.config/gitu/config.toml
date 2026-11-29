@@ -1,0 +1,38 @@
+[general]
+always_show_help.enabled = false
+confirm_quit.enabled = false
+collapsed_sections = []
+refresh_on_file_change.enabled = true
+recent_commits_limit = 20
+log_author_width = 23
+mouse_support = false
+wrap_lines = false
+confirm_discard = "never"
+
+[bindings.root]
+discard = ["d"]
+hide_file = []
+
+[style]
+syntax_highlight.enabled = false
+
+section_header = { fg = "white", mods = "BOLD" }
+file_header = { fg = "reset" }
+hunk_header = { fg = "reset", mods = "DIM" }
+
+selection_bar = { symbol = "│", fg = "blue", mods = "DIM" }
+selection_line = { mods = "" }
+
+
+hash = { fg = "yellow" }
+branch = { fg = "green" }
+tag = { fg = "cyan" }
+remote = { fg = "red" }
+author = { fg = "magenta" }
+age = { mods = "" }
+
+
+[style.cursor]
+symbol = " "
+bg = "blue"
+mods = "BOLD"

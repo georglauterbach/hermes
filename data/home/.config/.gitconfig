@@ -1,0 +1,49 @@
+# -----------------------------------------------
+# ----  GitConfig  ------------------------------
+# ----  https://git-scm.com/docs/git-config  ----
+# -----------------------------------------------
+
+# -----------------------------------------------
+# ----  General  --------------------------------
+# -----------------------------------------------
+
+[core]
+    autocrlf = input
+    safecrlf = true
+    eol = lf
+    pager = delta
+
+[interactive]
+    diffFilter = delta --color-only
+
+[init]
+    defaultBranch = main
+
+[diff]
+    colorMoved = default
+
+[merge]
+    conflictStyle = zdiff3
+
+[commit]
+    gpgsign = true
+
+[push]
+    autoSetupRemote = true
+    default = simple
+
+[gpg]
+    format = ssh
+
+[include]
+    path = ~/.config/delta/delta.gitconfig
+
+[filter "lfs"]
+    clean = git-lfs clean -- %f
+    smudge = git-lfs smudge -- %f
+    process = git-lfs filter-process
+    required = true
+
+# -----------------------------------------------
+# ----  User-Specific  --------------------------
+# -----------------------------------------------
