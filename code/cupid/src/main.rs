@@ -201,7 +201,6 @@ pub mod programs {
         join_set.spawn(flyline(architecture));
         join_set.spawn(fresh(architecture));
         join_set.spawn(fzf(architecture));
-        join_set.spawn(gitui(architecture));
         join_set.spawn(jaq(architecture));
         join_set.spawn(just(architecture));
         join_set.spawn(ripgrep(architecture));
@@ -794,24 +793,6 @@ pub mod programs {
                 "https://raw.githubusercontent.com/junegunn/fzf/refs/tags/v{version}/shell/completion.bash"
             ),
         ).await
-    }
-
-    /// <https://github.com/extrawurst/gitui>
-    async fn gitui(architecture: Architecture) -> ::anyhow::Result<()> {
-        let name = "gitui";
-        let version = "0.28.1";
-        let file = format!("{name}-linux-{architecture}");
-        let archive_type = ArchiveType::TarGz;
-        let uri = format!(
-            "https://github.com/extrawurst/gitui/releases/download/v{version}/{file}{archive_type}"
-        );
-
-        let mut entries = collections::HashMap::new();
-        entries.insert(format!("./{name}"), local_bin(name));
-
-        Program::new(name, version, archive_type, uri, Entries::Specific(entries))
-            .process(architecture)
-            .await
     }
 
     /// <https://github.com/01mf02/jaq>
