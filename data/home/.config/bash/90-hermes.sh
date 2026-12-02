@@ -6,8 +6,8 @@
 [[ ${-} == *i* ]] || return 0
 
 if [[ -v CURSOR_AGENT ]]; then
-    export PS1='\u@\h \W \$ '
-    return 0
+  export PS1='\u@\h \W $ '
+  return 0
 fi
 
 function hermes::is_command() { command -v "${1:?}" &>/dev/null ; }
