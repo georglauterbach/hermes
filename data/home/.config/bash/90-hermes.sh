@@ -5,9 +5,15 @@
 
 [[ ${-} == *i* ]] || return 0
 
+if [[ -v CURSOR_AGENT ]]; then
+    export PS1='\u@\h \W \$ '
+    return 0
+fi
+
 function hermes::is_command() { command -v "${1:?}" &>/dev/null ; }
 function hermes::__evaluates_to_true() { [[ -v ${1:?} ]] && [[ ${!1,,} == 'true' ]] ; }
 function hermes::__call_and_unset() { "${1:?}" "${@:2}" ; unset "${1}" ; }
+
 function hermes::__log() {
   declare -r level=${1:?log level required}
   shift 1
