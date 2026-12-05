@@ -927,7 +927,7 @@ pub mod programs {
     /// <https://github.com/ajeetdsouza/zoxide>
     async fn zoxide(architecture: Architecture) -> ::anyhow::Result<()> {
         let name = "zoxide";
-        let version = "0.10.0";
+        let version = "0.11.0";
         let file = format!("{name}-{version}-{architecture}-unknown-linux-musl");
         let archive_type = ArchiveType::TarGz;
         let uri = format!(
