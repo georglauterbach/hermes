@@ -105,9 +105,6 @@ _hermes_ installs additional programs into `${HOME}/.local/bin/`.
   - general-purpose command-line fuzzy finder
   - enabled with `HERMES_INIT_FZF`
   - enable coloring with `HERMES_OVERRIDE_COLORS_FZF`
-- [_gitui_](https://github.com/extrawurst/gitui)
-  - a fast, modern TUI for `git`
-  - enable coloring with `HERMES_OVERRIDE_COLORS_GITUI`
 - [_jaq_](https://github.com/01mf02/jaq)
   - a `jq` clone focussed on correctness, speed, and simplicity
   - override `jq` with `HERMES_OVERRIDE_JQ_WITH_JAQ`

@@ -68,7 +68,6 @@ ignoreWords:
   - everforest
   - evergruv
   - flyline
-  - gitui
   - gsettings
   - justfile
   - libbash

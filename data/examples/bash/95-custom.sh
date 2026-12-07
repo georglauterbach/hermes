@@ -8,8 +8,8 @@ alias editv='codium --password-store=gnome-libsecret --enable-features=UseOzoneP
 alias e='edit'
 alias ev='editv'
 
-if hermes::is_command 'gitui'; then
-  alias g='gitui'
+if hermes::is_command 'delta'; then
+  alias g='delta tui'
 else
   alias g='git diff'
 fi

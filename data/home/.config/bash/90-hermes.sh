@@ -335,6 +335,20 @@ function hermes::__setup_theme() {
     __HERMES__SIGNAL_HANDLERS_SIGUSR2+=(hermes::__set_theme_btop)
   fi
 
+  if hermes::__evaluates_to_true HERMES_OVERRIDE_COLORS_DELTA && hermes::is_command delta; then
+    # TODDO todo write this properly
+    # shellcheck disable=SC2329
+    function hermes::__set_theme_delta() {
+      :
+      # local config_dir=${XDG_CONFIG_HOME}/delta
+      # local theme_file=themes/evergruv-${HERMES_THEME_VARIANT:?}.ron
+      # if [[ -f ${config_dir}/${theme_file} ]]; then
+      #   ln --symbolic --force "${theme_file}" "${config_dir}/theme.ron"
+      # fi
+    }
+    __HERMES__SIGNAL_HANDLERS_SIGUSR2+=(hermes::__set_theme_delta)
+  fi
+
   if hermes::__evaluates_to_true HERMES_OVERRIDE_COLORS_EZA && hermes::is_command eza; then
     # shellcheck disable=SC2329
     function hermes::__set_theme_eza() {
@@ -402,18 +416,6 @@ function hermes::__setup_theme() {
     }
     __HERMES__SIGNAL_HANDLERS_SIGUSR2+=(hermes::__set_theme_fzf)
     hermes::__set_theme_fzf
-  fi
-
-  if hermes::__evaluates_to_true HERMES_OVERRIDE_COLORS_GITUI && hermes::is_command gitui; then
-    # shellcheck disable=SC2329
-    function hermes::__set_theme_gitui() {
-      local config_dir=${XDG_CONFIG_HOME}/gitui
-      local theme_file=themes/evergruv-${HERMES_THEME_VARIANT:?}.ron
-      if [[ -f ${config_dir}/${theme_file} ]]; then
-        ln --symbolic --force "${theme_file}" "${config_dir}/theme.ron"
-      fi
-    }
-    __HERMES__SIGNAL_HANDLERS_SIGUSR2+=(hermes::__set_theme_gitui)
   fi
 }
 
@@ -590,7 +592,7 @@ function hermes::__export_colors() {
 
 # Trigger a theme switch for TUI applications
 #
-# Certain applications (e.g., gitui, btop, etc.) have no (working) automation for
+# Certain applications (e.g., btop, delta, etc.) have no (working) automation for
 # triggering theme variant switches. Hence, you can either call this function manually
 # or, when hermes is used in conjunction with <https://github.com/georglauterbach/desktop>,
 # have it called when SIGUSR2 is received.
