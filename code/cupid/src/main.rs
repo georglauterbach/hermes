@@ -864,7 +864,7 @@ pub mod programs {
     /// <https://github.com/starship/starship>
     async fn starship(architecture: Architecture) -> ::anyhow::Result<()> {
         let name = "starship";
-        let version = "1.27.0";
+        let version = "1.28.0";
         let file = format!("{name}-{architecture}-unknown-linux-musl");
         let archive_type = ArchiveType::TarGz;
         let uri = format!(
