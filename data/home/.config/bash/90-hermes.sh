@@ -326,7 +326,8 @@ function hermes::__setup_theme() {
     # shellcheck disable=SC2329
     function hermes::__set_theme_btop() {
       local config_file=${XDG_CONFIG_HOME}/btop/btop.conf
-      if [[ -f ${config_file} ]]; then
+      config_file=$(realpath --logical "${config_file}")
+      if [[ -s ${config_file} ]]; then
         sed --in-place --regexp-extended \
           "s/^(color_theme =).*/\1 \"evergruv-${HERMES_THEME_VARIANT:?}\"/" \
           "${config_file}"
@@ -336,15 +337,15 @@ function hermes::__setup_theme() {
   fi
 
   if hermes::__evaluates_to_true HERMES_OVERRIDE_COLORS_DELTA && hermes::is_command delta; then
-    # TODDO todo write this properly
     # shellcheck disable=SC2329
     function hermes::__set_theme_delta() {
-      :
-      # local config_dir=${XDG_CONFIG_HOME}/delta
-      # local theme_file=themes/evergruv-${HERMES_THEME_VARIANT:?}.ron
-      # if [[ -f ${config_dir}/${theme_file} ]]; then
-      #   ln --symbolic --force "${theme_file}" "${config_dir}/theme.ron"
-      # fi
+      local config_file=${XDG_CONFIG_HOME}/delta/delta.gitconfig
+      config_file=$(realpath --logical "${config_file}")
+      if [[ -s ${config_file} ]]; then
+        sed --in-place --regexp-extended \
+          "s/^(    features =) .*/\1 evergruv-${HERMES_THEME_VARIANT:?}/" \
+          "${config_file}"
+      fi
     }
     __HERMES__SIGNAL_HANDLERS_SIGUSR2+=(hermes::__set_theme_delta)
   fi
@@ -354,7 +355,7 @@ function hermes::__setup_theme() {
     function hermes::__set_theme_eza() {
       local config_dir=${XDG_CONFIG_HOME}/eza
       local theme_file=themes/${HERMES_THEME_VARIANT:?}.yaml
-      if [[ -f ${config_dir}/${theme_file} ]]; then
+      if [[ -s ${config_dir}/${theme_file} ]]; then
         ln --symbolic --force "${theme_file}" "${config_dir}/theme.yaml"
       fi
     }
