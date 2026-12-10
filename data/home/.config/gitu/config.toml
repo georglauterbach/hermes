@@ -14,15 +14,11 @@ discard = ["d"]
 hide_file = []
 
 [style]
-syntax_highlight.enabled = false
-
-section_header = { fg = "white", mods = "BOLD" }
 file_header = { fg = "reset" }
-hunk_header = { fg = "reset", mods = "DIM" }
+hunk_header = { fg = "grey" }
 
-selection_bar = { symbol = "│", fg = "blue", mods = "DIM" }
+selection_bar = { symbol = "│", fg = "blue" }
 selection_line = { mods = "" }
-
 
 hash = { fg = "yellow" }
 branch = { fg = "green" }

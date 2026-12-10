@@ -14,7 +14,7 @@
 
     log-args = --pretty=commit-format
     show-args = --pretty=commit-format-full
-    features = evergruv-dark
+    features = evergruv-light
 
     selection-line-style =
 
@@ -27,6 +27,7 @@
     file-removed-label = -
     file-renamed-label = >
 
+    hunk-header-style = grey
     hunk-header-decoration-style = omit
 
     line-numbers-left-format = "{nm:>4}┊"
@@ -48,7 +49,6 @@
     syntax-theme = evergruv-light
 
     section-header-style = "#363E42" bold
-    hunk-header-style = normal
 
     line-numbers-zero-style = grey
     line-numbers-left-style = grey
@@ -73,9 +73,8 @@
     syntax-theme = evergruv-dark
 
     section-header-style = white bold
-    hunk-header-style = normal dim
 
-    line-numbers-zero-style = red dim
+    line-numbers-zero-style = grey dim
     line-numbers-left-style = grey dim
     line-numbers-right-style = grey dim
 
