@@ -31,3 +31,58 @@ When you type `git show main`, `main` is a physical ref that `git` resolves into
     - a symbolic reference, meaning it usually points to another `ref` rather than a commit hash
     - tracks whichever branch you currently have checked out
     - example: if you are working on `main`, the `HEAD` file simply contains `ref: refs/heads/main`
+
+## Altering the History
+
+### Shorten the History
+
+[Source](https://stackoverflow.com/questions/11687899/remove-cut-off-gits-revision-commit-history).
+
+> [!CAUTION]
+>
+> Ensure to have no tags that point to commits that will be "deleted"!
+
+Assume the history `A <–– B <–– C <–– D <–– E <–– F` and we want to delete everything before D, i.e., `A <–– B <–– C`. Execute
+
+```bash
+SHA_SUM_OF_D=
+
+# create a new branch with D's content
+git checkout --orphan temp "${SHA_SUM_OF_D}"
+git commit
+
+# rebase everything else onto the temp branch
+git rebase --onto temp "${SHA_SUM_OF_D}" master
+
+# clean up
+git checkout master
+git branch -d temp
+
+# delete
+git reflog expire --expire=now --all
+git gc --prune=now
+```
+
+### Re-Signing Commits
+
+[Source 1](https://superuser.com/questions/397149/can-you-gpg-sign-old-commits). [Source 2](https://docs.github.com/en/authentication/managing-commit-signature-verification/telling-git-about-your-signing-key).
+
+This rebases everything until development (or any hash) and you don't have to copy and paste after every commit:
+
+```bash
+$ HASH=$(git rev-parse --verify HEAD)
+$ COMMAND='git commit --amend --no-edit --no-verify --gpg-sign --reset-author'
+$ git rebase --exec "${COMMAND}" --interactive "${HASH}"
+...
+Successfully rebased and updated ...
+```
+
+It may be necessary to specify the key you want to use for singing: `--gpg-sign=<KEY>`. Finally, you will need to do a force-push over the branch. Make sure you set the correct signing key beforehand:
+
+### Adding a File to LFS That Is Currently Not But Should Be
+
+[Source](https://stackoverflow.com/questions/46704572/git-error-encountered-7-files-that-should-have-been-pointers-but-werent)
+
+```bash
+git lfs migrate import --no-rewrite "broken file.jpg" "another broken file.png" ...
+```
