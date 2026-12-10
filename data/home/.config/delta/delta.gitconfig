@@ -14,7 +14,7 @@
 
     log-args = --pretty=commit-format
     show-args = --pretty=commit-format-full
-    features = evergruv-light
+    features = evergruv-dark
 
     selection-line-style =
 
@@ -43,6 +43,8 @@
     blame-code-style = syntax
     blame-format = "{author:>18} ({commit:>8}) {timestamp:>13} "
 
+    map-styles = bold purple => syntax magenta, bold cyan => syntax blue
+
 [delta "evergruv-light"]
     light = true
     dark = false
@@ -53,9 +55,6 @@
     line-numbers-zero-style = grey
     line-numbers-left-style = grey
     line-numbers-right-style = grey
-
-    # TODO todo
-    map-styles = bold purple => syntax "#33292C", bold cyan => syntax "#313329"
 
     minus-style = syntax "#FFCDCC"
     minus-empty-line-marker-style = normal "#FFCDCC"
@@ -77,8 +76,6 @@
     line-numbers-zero-style = grey dim
     line-numbers-left-style = grey dim
     line-numbers-right-style = grey dim
-
-    map-styles = bold purple => syntax "#33292C", bold cyan => syntax "#313329"
 
     minus-style = syntax "#330200"
     minus-empty-line-marker-style = normal "#330200"
