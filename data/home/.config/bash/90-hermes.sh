@@ -422,25 +422,16 @@ function hermes::__setup_theme() {
 
 function hermes::__export_colors() {
   function get_theme_variant() {
-    local fallback=${HERMES_THEME_VARIANT_FALLBACK:-dark}
-
     [[ ${1:-} =~ ^d(ark)?$  ]] && { theme_variant=dark  ; return ; }
     [[ ${1:-} =~ ^l(ight)?$ ]] && { theme_variant=light ; return ; }
 
-    if hermes::is_command gsettings; then
+    if hermes::is_command gsettings && ! hermes::__evaluates_to_true HERMES_THEME_SKIP_GSETTINGS; then
       local gsettings_variant
       gsettings_variant=$(gsettings get org.gnome.desktop.interface color-scheme |& tr -d "'" || :)
       if [[ ${gsettings_variant} == prefer-light ]]; then
         theme_variant=light
       elif [[ ${gsettings_variant} == prefer-dark ]]; then
         theme_variant=dark
-      elif [[ ${gsettings_variant} == default ]]; then
-        echo "gsettings theme variant '${gsettings_variant}' treated as '${fallback}'" >&2
-        theme_variant=${fallback}
-      else
-        hermes::__log warn \
-          "gsettings theme variant '${gsettings_variant}' unknown - treated as '${fallback}'" >&2
-        theme_variant=${fallback}
       fi
       return
     fi
@@ -454,40 +445,20 @@ function hermes::__export_colors() {
       return
     fi
 
-    if [[ ! -v TERM ]] && [[ ${TERM:-} == dumb ]]; then
-      theme_variant=${fallback}
-      return
-    fi
+    [[ ! -v TERM && ${TERM:-} == dumb ]] && return
+    [[ ! -r /dev/tty || ! -w /dev/tty ]] && return
 
-    if [[ ! -r /dev/tty ]] || [[ ! -w /dev/tty ]]; then
-      echo "hermes: cannot extrapolate colors from /dev/tty - assuming '${fallback}'" >&2
-      theme_variant=${fallback}
-      return
-    fi
-
-    if read -r -t 0 < /dev/tty; then
-      theme_variant=${fallback}
-      return
-    fi
+    read -r -t 0 < /dev/tty && return
 
     local saved color buffer osc da1 rest red green blue perceived_luminance
     local osc_prefix=$'\e]11;'
     local da1_pattern=$'\e\[[0-9;?]*c'
-    saved=$(stty -g < /dev/tty) || {
-      theme_variant=${fallback}
-      return
-    }
+    saved=$(stty -g < /dev/tty) || return
     trap 'stty "${saved}" < /dev/tty 2>/dev/null; trap - RETURN INT TERM' RETURN INT TERM
 
     # keep ISIG (Ctrl-C); time 3 = 300 ms per byte
-    stty -echo -icanon min 0 time 3 < /dev/tty || {
-      theme_variant=${fallback}
-      return
-    }
-    printf '%s' $'\e]11;?\e\\\e[c' >/dev/tty || {
-      theme_variant=${fallback}
-      return
-    }
+    stty -echo -icanon min 0 time 3 < /dev/tty || return
+    printf '%s' $'\e]11;?\e\\\e[c' >/dev/tty || return
 
     local deadline=$((SECONDS + 2))
     while (( SECONDS < deadline )); do
@@ -542,12 +513,9 @@ function hermes::__export_colors() {
       if (( perceived_luminance > 128 )); then theme_variant=light; else theme_variant=dark; fi
       return
     fi
-
-    hermes::__log warn "could not extrapolate colors from terminal - assuming '${fallback}'" >&2
-    theme_variant=${fallback}
   }
 
-  local theme_variant
+  local theme_variant=${HERMES_THEME_VARIANT_FALLBACK:=dark}
   __HERMES__TYPEAHEAD=
   get_theme_variant "${@}"
 
@@ -649,11 +617,11 @@ function hermes::__main() {
     unset hermes::__setup_aliases
   fi
 
-  if hermes::__evaluates_to_true HERMES_ENABLE_THEMING; then
+  if hermes::__evaluates_to_true HERMES_THEME_ENABLE; then
     hermes::__export_colors
     setup_function+=(signal_handlers theme)
   else
-    unset hermes::__{export_colors,setup_{signal_handlers,theme}} hermes_switch_theme
+    unset hermes::{switch_theme,__{export_colors,setup_{signal_handlers,theme}}}
   fi
 
   local __function

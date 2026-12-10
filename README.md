@@ -57,9 +57,9 @@ hermes defines two types of functions: You can use those that start with `hermes
 
 hermes works flawlessly on remote hosts. The setup is the same for local and remote host, except for theming. If you want proper theming, you should
 
-1. Enable theming locally with `HERMES_ENABLE_THEMING=true`
+1. Enable theming locally with `HERMES_THEME_ENABLE=true`
 2. Add `SendEnv HERMES_THEME_VARIANT` to the desired host in `~/.ssh/config`
-3. Enable theming on the remote (with `HERMES_ENABLE_THEMING=true`)
+3. Enable theming on the remote (with `HERMES_THEME_ENABLE=true`)
 4. Adjust `/etc/ssh/sshd_config` on the remote to contain `AcceptEnv ... HERMES_*`
 5. Restart `sshd` with `systemctl restart sshd` on the remote
 6. Reconnect to the remote and run `hermes::switch_theme`
