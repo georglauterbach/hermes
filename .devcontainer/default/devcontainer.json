@@ -4,9 +4,9 @@
     "dockerfile": "Dockerfile"
   },
   "features": {
-    "ghcr.io/georglauterbach/dev-container-features/hermes:16.4.1": {},
-    "ghcr.io/georglauterbach/dev-container-features/lang-rust:0.5": {},
-    "ghcr.io/georglauterbach/dev-container-features/lang-sh:0.6": {}
+    "ghcr.io/georglauterbach/dev-container-features/hermes:18.0.0": {},
+    "ghcr.io/georglauterbach/dev-container-features/lang-rust:0.5.1": {},
+    "ghcr.io/georglauterbach/dev-container-features/lang-sh:0.7.0": {}
   },
   "containerUser": "user",
   "remoteUser": "user",
