@@ -19,7 +19,8 @@ async fn main() {
         if arguments.no_archive {
             Ok(())
         } else {
-            create_archive(arguments.architecture).await
+            create_archive(arguments.architecture)
+                .context("Could not build final archive for hermes")
         }
     }
     .await
@@ -133,28 +134,17 @@ pub async fn symlink_configuration_directory(
 /// ### Errors
 ///
 /// All encountered errors are immediately propagated.
-pub async fn create_archive(architecture: arguments::Architecture) -> ::anyhow::Result<()> {
-    {
-        println!("Creating final archive");
-        let mut builder = ::tokio_tar::Builder::new(Vec::with_capacity(1_000_000 * 50));
-        builder.follow_symlinks(true);
-        builder
-            .append_dir_all("", archive_directory(architecture))
-            .await
-            .context("Appending archive directory to archive builder failed")?;
-
-        let data = builder.into_inner().await?;
-        let tar_reader = ::tokio::io::BufReader::new(&data[..]);
-        let mut encoder = ::async_compression::tokio::bufread::XzEncoder::new(tar_reader);
-
-        let mut out_file =
-            ::tokio::fs::File::create(asset_base_directory(architecture).join("archive.tar.xz"))
-                .await?;
-        ::tokio::io::copy(&mut encoder, &mut out_file).await?;
-
-        Ok::<(), ::tokio::io::Error>(())
-    }
-    .context("Could not build final archive for hermes")
+pub fn create_archive(architecture: arguments::Architecture) -> ::anyhow::Result<()> {
+    println!("Creating final archive");
+    let out_file =
+        ::std::fs::File::create(asset_base_directory(architecture).join("archive.tar.xz"))?;
+    let mut builder = ::tar::Builder::new(::liblzma::write::XzEncoder::new(out_file, 6));
+    builder.follow_symlinks(true);
+    builder
+        .append_dir_all("", archive_directory(architecture))
+        .context("Appending archive directory to archive builder failed")?;
+    builder.into_inner()?.finish()?;
+    Ok(())
 }
 
 /// Get the path to the `.asset/` directory in this repository
@@ -412,15 +402,12 @@ pub mod programs {
                     }
                 }
                 ArchiveType::TarGz => {
-                    let decoder =
-                        ::async_compression::tokio::bufread::GzipDecoder::new(&archive[..]);
-                    ::tokio_tar::ArchiveBuilder::new(decoder)
-                        .set_preserve_permissions(true)
-                        .set_preserve_mtime(true)
-                        .set_unpack_xattrs(true)
-                        .build()
-                        .unpack(&directory_extracted)
-                        .await
+                    let mut tar_archive =
+                        ::tar::Archive::new(::flate2::read::GzDecoder::new(&archive[..]));
+                    tar_archive.set_preserve_permissions(true);
+                    tar_archive.set_preserve_mtime(true);
+                    tar_archive.set_unpack_xattrs(true);
+                    tar_archive.unpack(&directory_extracted)
                 }
                 ArchiveType::Zip => ::zip::ZipArchive::new(std::io::Cursor::new(&archive[..]))
                     .context("Could not build ZIP archive reader - ZIP malformed?")?

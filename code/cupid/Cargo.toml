@@ -7,11 +7,12 @@ workspace = ".."
 
 [dependencies]
 anyhow = { version = "1.0", default-features = false }
-astral-tokio-tar = { workspace = true }
-async-compression = { workspace = true }
 bytes = { version = "1.12", default-features = false }
 clap = { workspace = true }
+flate2 = { version = "1.1", default-features = true }
+liblzma = { workspace = true }
 reqwest = { version = "0.13", default-features = false, features = ["rustls", "socks"] }
+tar = { workspace = true }
 tokio = { workspace = true }
 zip = { version = "9.9", default-features = true }
 
