@@ -3,8 +3,6 @@
 
 //! A glorified tar-decompressor
 
-use ::smol::stream::StreamExt as _;
-
 /// The arguments `hermes` takes
 #[derive(Debug, ::clap::Parser)]
 #[command(
@@ -44,14 +42,13 @@ const ARCHIVE: &[u8] = include_bytes!("../../.assets/x86_64/archive.tar.xz");
 const ARCHIVE: &[u8] = include_bytes!("../../.assets/aarch64/archive.tar.xz");
 
 /// Log a message and terminate `hermes`
-fn log_and_exit_with_error(message: impl AsRef<str>) -> ! {
-    tracing::error!("{}", message.as_ref());
+fn log_and_exit_with_error(message: &str) -> ! {
+    ::tracing::error!("{message}");
     ::std::process::exit(1);
 }
 
 /// _hermes_' entrypoint
-#[tokio::main(flavor = "multi_thread")]
-async fn main() {
+fn main() {
     let arguments = <Arguments as ::clap::Parser>::parse();
     arguments.init_tracing();
 
@@ -77,19 +74,16 @@ async fn main() {
         log_and_exit_with_error("Could not locate home directory");
     };
 
-    let buffer_reader = ::tokio::io::BufReader::new(ARCHIVE);
-    let mut decoder = ::async_compression::tokio::bufread::XzDecoder::new(buffer_reader);
-    let mut archive = ::tokio_tar::ArchiveBuilder::new(&mut decoder)
-        .set_preserve_permissions(true)
-        .set_preserve_mtime(true)
-        .set_unpack_xattrs(true)
-        .build();
+    let mut archive = ::tar::Archive::new(::liblzma::read::XzDecoder::new(ARCHIVE));
+    archive.set_preserve_permissions(true);
+    archive.set_preserve_mtime(true);
+    archive.set_unpack_xattrs(true);
 
-    let Ok(mut entries) = archive.entries() else {
+    let Ok(entries) = archive.entries() else {
         log_and_exit_with_error("Could not turn archive into iterator over entries");
     };
 
-    while let Some(entry) = entries.next().await {
+    for entry in entries {
         let mut entry = match entry {
             Ok(entry) => entry,
             Err(error) => {
@@ -133,7 +127,7 @@ async fn main() {
             ));
         }
 
-        if let Err(error) = entry.unpack(&local_path).await {
+        if let Err(error) = entry.unpack(&local_path) {
             log_and_exit_with_error(format!(
                 "Could not unpack entry '{entry_path_str}' to '{}': {error}",
                 local_path.display()

@@ -9,8 +9,6 @@ license = "MIT"
 publish = false
 
 [dependencies]
-astral-tokio-tar = { workspace = true }
-async-compression = { workspace = true }
 clap = { workspace = true }
 clap-verbosity-flag = {
   version = "3.0",
@@ -19,9 +17,9 @@ clap-verbosity-flag = {
     "tracing",
   ]
 }
+liblzma = { workspace = true }
 regex = { version = "1.13", default-features = false, features = ["std"] }
-smol = { version = "2.0", default-features = false }
-tokio = { workspace = true }
+tar = { workspace = true }
 tracing = { version = "0.1", default-features = false }
 tracing-subscriber = { version = "0.3", default-features = true }
 
@@ -32,16 +30,6 @@ workspace = true
 members = ["cupid"]
 
 [workspace.dependencies]
-astral-tokio-tar = { version = "0.7", default-features = false }
-async-compression = {
-  version = "0.4",
-  default-features = false,
-  features = [
-    "gzip",
-    "tokio",
-    "xz-parallel",
-  ]
-}
 clap = {
   version = "4.6",
   default-features = true,
@@ -50,10 +38,14 @@ clap = {
     "derive",
   ]
 }
+liblzma = { version = "0.4", default-features = false }
+tar = { version = "0.4", default-features = false }
 tokio = {
   version = "1.54",
   default-features = false,
   features = [
+    "fs",
+    "io-util",
     "macros",
     "process",
     "rt-multi-thread",
