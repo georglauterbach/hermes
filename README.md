@@ -6,7 +6,7 @@ _hermes_ installs [programs](#programs) and configuration files for the command 
 
 > [!tip]
 >
-> You do not need to manually save the `hermes_download_latest` function once you ran and source hermes because hermes exports it for you.
+> You do not need to manually save the `hermes::download_latest` function once you ran and source hermes because hermes exports it for you.
 
 ```bash
 # Download the latest version of hermes and
