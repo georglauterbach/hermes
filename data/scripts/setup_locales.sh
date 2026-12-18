@@ -6,12 +6,12 @@ set -eE -u -o pipefail
 shopt -s inherit_errexit
 
 if [[ ${EUID} -ne 0 ]]; then
-  echo "ERROR: This script needs to run with superuser privileges" >&2
+  echo "ERROR This script needs to run with superuser privileges" >&2
   exit 1
 fi
 
 if [[ ${#} -gt 1 ]]; then
-  echo "ERROR: More than one argument is not supported" >&1
+  echo "ERROR More than one argument is not supported" >&1
   exit 1
 fi
 

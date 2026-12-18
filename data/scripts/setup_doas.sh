@@ -8,7 +8,7 @@ sudo apt-get --yes install --no-install-recommends doas
 readonly DOAS_CONFIG_FILE='/etc/doas.conf'
 
 if [[ -d ${DOAS_CONFIG_FILE} ]]; then
-  echo "ERROR: Configuration location '${DOAS_CONFIG_FILE}' is a directory"
+  echo "ERROR Configuration location '${DOAS_CONFIG_FILE}' is a directory"
   exit 1
 elif [[ ! -f ${DOAS_CONFIG_FILE} ]]; then
   sudo bash -c "echo 'permit persist ${USER}' >${DOAS_CONFIG_FILE}"
