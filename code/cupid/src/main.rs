@@ -588,7 +588,7 @@ pub mod programs {
     /// <https://github.com/dandavison/delta>
     async fn delta(architecture: Architecture) -> ::anyhow::Result<()> {
         let name = "delta";
-        let version = "0.23.0";
+        let version = "0.24.0";
         let file = format!(
             "{name}-{version}-{architecture}-unknown-linux-{}",
             architecture.link_library()
