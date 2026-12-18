@@ -10,7 +10,7 @@
     true-color = always
 
     commit-regex = "^(|commit) "
-    start-folded = false
+    start-folded = auto
 
     log-args = --pretty=commit-format
     show-args = --pretty=commit-format-full
@@ -18,7 +18,6 @@
 
     selection-line-style =
 
-    file-style = diffstat
     file-decoration-style = omit
 
     file-modified-label = *
