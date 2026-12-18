@@ -194,6 +194,7 @@ pub mod programs {
         join_set.spawn(jaq(architecture));
         join_set.spawn(just(architecture));
         join_set.spawn(ripgrep(architecture));
+        join_set.spawn(shellcheck(architecture));
         join_set.spawn(starship(architecture));
         join_set.spawn(stinkpot(architecture));
         join_set.spawn(yazi(architecture));
@@ -539,6 +540,11 @@ pub mod programs {
         format!(".local/share/{and}")
     }
 
+    /// A helper to easily compute `.local/share/man/man1/` + `and`
+    fn local_share_man_1(and: &str) -> String {
+        format!("{}/man1/{and}", local_share("man"))
+    }
+
     /// A helper to easily compute
     /// `.local/share/bash-completion/completions/` + `and` + `.bash`
     fn bash_completion(and: &str) -> String {
@@ -841,6 +847,28 @@ pub mod programs {
         entries.insert(
             format!("{file}/complete/{name}.bash"),
             bash_completion(name),
+        );
+
+        Program::new(name, version, archive_type, uri, Entries::Specific(entries))
+            .process(architecture)
+            .await
+    }
+
+    /// <https://github.com/koalaman/shellcheck>
+    async fn shellcheck(architecture: Architecture) -> ::anyhow::Result<()> {
+        let name = "shellcheck";
+        let version = "0.12.0";
+        let file = format!("{name}-v{version}.linux.{architecture}");
+        let archive_type = ArchiveType::TarGz;
+        let uri = format!(
+            "https://github.com/koalaman/shellcheck/releases/download/v{version}/{file}{archive_type}"
+        );
+
+        let mut entries = collections::HashMap::new();
+        entries.insert(format!("{name}-v{version}/{name}"), local_bin(name));
+        entries.insert(
+            format!("{name}-v{version}/{name}.1"),
+            local_share_man_1(&format!("{name}.1")),
         );
 
         Program::new(name, version, archive_type, uri, Entries::Specific(entries))

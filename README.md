@@ -113,6 +113,8 @@ _hermes_ installs additional programs into `${HOME}/.local/bin/`.
 - [_ripgrep_](https://github.com/BurntSushi/ripgrep)
   - fast, modern alternative to `grep`
   - override `grep` with `HERMES_OVERRIDE_GREP_WITH_RIPGREP`
+- [_shellcheck_](https://github.com/koalaman/shellcheck)
+  - static analysis tool for shell scripts
 - [_starship_](https://github.com/starship/starship)
   - minimal, blazing-fast, and infinitely customizable prompt for any shell
   - enabled with `HERMES_INIT_STARSHIP`
