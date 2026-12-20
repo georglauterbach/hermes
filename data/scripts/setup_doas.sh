@@ -1,5 +1,7 @@
 #! /usr/bin/env bash
 
+# cSpell: ignore doas
+
 set -eE -u -o pipefail
 shopt -s inherit_errexit
 

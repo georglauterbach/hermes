@@ -1,22 +1,22 @@
 ---
-ignoreWords:
-  - COLORFGBG
-  - ISIG
+ignorePaths:
+  - .assets/
+  - code/target/
 
-  - autocd
-  - checkwinsize
-  - dircolors
-  - dirtrim
+words:
+  - flyline
+  - btop
   - dysk
-  - flycomp
-  - getline
-  - gsub
-  - histappend
-  - icanon
-  - ignoreboth
+  - yazi
+
+ignoreWords:
+  - bootctl
+  - efibootmgr
   - forgejo
-  - manroffopt
+  - killall
+  - libflyline
   - perfmon
+  - reflog
   - setcap
-  - sigusr
-  - stty
+  - uefi
+  - xattrs
