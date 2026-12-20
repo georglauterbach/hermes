@@ -9,6 +9,8 @@ dictionaryDefinitions: []
 dictionaries:
   - en_US
   - softwareTerms
+  - rust
+  - rust-crates
   - bash
 
 words:
@@ -16,16 +18,10 @@ words:
   - backpressure
   - cooldown
   - debuggee
-  - foldable
-  - foldables
-  - keepalive
-  - lockscreen
-  - recognised
-  - unrecognised
+  - denylist
   - unrequested
   - unsanitized
   - worktree
-  - worktrees
 
 ignoreWords:
   # names
@@ -33,76 +29,20 @@ ignoreWords:
   - lauterbach
   - georglauterbach
 
+  # general technical terms
+  - containerfile
+  - containerfiles
+  - tmpfs
+
   # Rust
+  - Cargo
   - clippy
   - lldb
   - rustc
   - rustdoc
+  - rustfmt
   - rustup
 
   # Shell
   - pipefail
   - shopt
-  - errexit
-
-  # Python
-  - pyproject
-  - pytest
-  - ruff
-  - SCRIPTDIR
-
-  # Acronyms
-  - PKCS11
-
-  # Miscellaneous
-  - acpi
-  - agentic
-  - awww
-  - bindsym
-  - btop
-  - buildx
-  - bwrap
-  - containerfile
-  - coolors
-  - gamemode
-  - everforest
-  - evergruv
-  - flyline
-  - gsettings
-  - justfile
-  - libbash
-  - libflyline
-  - lightctl
-  - nodev
-  - nosuid
-  - patchelf
-  - pipewire
-  - powerprofilesctl
-  - ptyxis
-  - reflog
-  - rofi
-  - rtkit
-  - satty
-  - scdoc
-  - shellcheck
-  - shfmt
-  - shikane
-  - shikanectl
-  - swayfx
-  - swayidle
-  - swayimg
-  - swaylock
-  - swaymsg
-  - swaync
-  - swaynotificationcenter
-  - tmpfs
-  - waybar
-  - wdisplays
-  - wireplumber
-  - wleave
-  - wlsunset
-  - wpctl
-  - xwayland
-  - yaru
-  - yazi
-  - zizmor
