@@ -10,6 +10,7 @@ words:
   - yazi
 
 ignoreWords:
+  - binutils
   - bootctl
   - efibootmgr
   - forgejo
@@ -18,5 +19,7 @@ ignoreWords:
   - perfmon
   - reflog
   - setcap
+  - softprops
   - uefi
   - xattrs
+  - zizmor
