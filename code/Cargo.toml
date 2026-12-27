@@ -71,8 +71,8 @@ cargo = { level = "deny", priority = -1 }
 cargo_common_metadata = { level = "allow", priority = 1 }
 
 # Additional lints
-nursery = { level = "deny", priority = -1 }  # strict lints with occasional false positives
-pedantic = { level = "deny", priority = -1 }  # new lints under development
+nursery = { level = "deny", priority = -1 }  # new lints under development
+pedantic = { level = "deny", priority = -1 }  # strict lints with occasional false positives
 
 # Lints that deny panics
 arithmetic_side_effects = "deny"
@@ -92,7 +92,7 @@ missing_docs = "deny"
 
 # > https://doc.rust-lang.org/rustdoc/index.html
 [workspace.lints.rustdoc]
-all = { level = "deny", priority = 1 }
+all = { level = "deny", priority = -1 }
 broken_intra_doc_links = "deny"
 private_intra_doc_links = "allow"
 

@@ -9,9 +9,9 @@ dictionaryDefinitions: []
 dictionaries:
   - en_US
   - softwareTerms
+  - bash # `.editorconfig` always contains ShellCheck settings
   - rust
   - rust-crates
-  - bash
 
 words:
   - allowlist
@@ -34,15 +34,11 @@ ignoreWords:
   - containerfiles
   - tmpfs
 
-  # Rust
-  - Cargo
-  - clippy
-  - lldb
-  - rustc
-  - rustdoc
-  - rustfmt
-  - rustup
+  # Dev Container
+  - nodev
+  - nosuid
 
-  # Shell
-  - pipefail
-  - shopt
+  # Rust
+  - lldb
+  - rustdocflags
+  - trixie
