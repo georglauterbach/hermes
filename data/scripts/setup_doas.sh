@@ -10,7 +10,7 @@ sudo apt-get --yes install --no-install-recommends doas
 readonly DOAS_CONFIG_FILE='/etc/doas.conf'
 
 if [[ -d ${DOAS_CONFIG_FILE} ]]; then
-  echo "ERROR Configuration location '${DOAS_CONFIG_FILE}' is a directory"
+  echo "ERROR Configuration location '${DOAS_CONFIG_FILE}' is a directory" >&2
   exit 1
 elif [[ ! -f ${DOAS_CONFIG_FILE} ]]; then
   sudo bash -c "echo 'permit persist ${USER}' >${DOAS_CONFIG_FILE}"
@@ -18,9 +18,10 @@ elif [[ ! -f ${DOAS_CONFIG_FILE} ]]; then
   sudo chmod 0400 "${DOAS_CONFIG_FILE}"
 fi
 
-if doas -C "${DOAS_CONFIG_FILE}"; then
+# `doas -C` reads the file as the calling user, but only root may read it
+if sudo doas -C "${DOAS_CONFIG_FILE}"; then
   echo 'Configuration for doas looks good'
 else
-  echo 'Configuration has errors - do not use it immediately'
+  echo 'Configuration has errors - do not use it immediately' >&2
   exit 1
 fi

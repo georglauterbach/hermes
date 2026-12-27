@@ -70,14 +70,14 @@ git gc --prune=now
 This rebases everything until development (or any hash) and you don't have to copy and paste after every commit:
 
 ```bash
-$ HASH=$(git rev-parse --verify HEAD)
+$ HASH=$(git rev-parse --verify development)
 $ COMMAND='git commit --amend --no-edit --no-verify --gpg-sign --reset-author'
 $ git rebase --exec "${COMMAND}" --interactive "${HASH}"
 ...
 Successfully rebased and updated ...
 ```
 
-It may be necessary to specify the key you want to use for singing: `--gpg-sign=<KEY>`. Finally, you will need to do a force-push over the branch. Make sure you set the correct signing key beforehand:
+It may be necessary to specify the key you want to use for signing: `--gpg-sign=<KEY>`. Finally, you will need to do a force-push over the branch. Make sure you set the correct signing key beforehand:
 
 ### Adding a File to LFS That Is Currently Not But Should Be
 

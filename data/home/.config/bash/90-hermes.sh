@@ -17,7 +17,7 @@ function hermes::__call_and_unset() { "${1:?}" "${@:2}" ; unset "${1}" ; }
 function hermes::__log() {
   declare -r level=${1:?log level required}
   shift 1
-  printf '%s %5s hermes: %s' "$(date --iso-8601=s)" "${level^^}" "${*}"
+  printf '%s %5s hermes: %s\n' "$(date --iso-8601=s)" "${level^^}" "${*}"
 }
 
 function hermes::__setup_variables() {
@@ -58,9 +58,10 @@ function hermes::__setup_variables() {
     LANG=${LANG:-C.UTF-8}
   fi
 
-  LANGUAGE=${LANGUAGE:-${LANG}} LC_ALL=${LC_ALL:-${LANG}}
+  # We do not set `LC_ALL` because it overrides all other `LC_*` variables
+  LANGUAGE=${LANGUAGE:-${LANG}}
 
-  export PATH VISUAL EDITOR LANG LANGUAGE LC_ALL
+  export PATH VISUAL EDITOR LANG LANGUAGE
   export XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_STATE_HOME
 }
 
@@ -217,7 +218,9 @@ function hermes::__setup_programs() {
 
 function hermes::__setup_overrides() {
   # The checks on `[[ -t 0 ]]` guard against missing stdin, which
-  # is a problem in agent sessions because it leads to hanging.
+  # is a problem in agent sessions because it leads to hanging. Overrides
+  # with a different output format also check `[[ -t 1 ]]`, so that pipes
+  # and redirects receive the output of the original command.
 
   if hermes::__evaluates_to_true HERMES_OVERRIDE_CAT_WITH_BAT && hermes::is_command bat; then
     # shellcheck disable=SC2329
@@ -233,7 +236,7 @@ function hermes::__setup_overrides() {
   if hermes::__evaluates_to_true HERMES_OVERRIDE_DIFF_WITH_DELTA && hermes::is_command delta; then
     # shellcheck disable=SC2329
     function diff() {
-      if [[ -t 0 ]]; then command delta "${@}"; else  command diff "${@}"; fi
+      if [[ -t 0 && -t 1 ]]; then command delta "${@}"; else command diff "${@}"; fi
     }
   fi
 
@@ -247,7 +250,7 @@ function hermes::__setup_overrides() {
   if hermes::__evaluates_to_true HERMES_OVERRIDE_LS_WITH_EZA && hermes::is_command eza; then
     # shellcheck disable=SC2329
     function ls() {
-      if [[ -t 0 ]]; then
+      if [[ -t 0 && -t 1 ]]; then
         command eza --long --binary --group --classify --extended --group-directories-first "${@}"
       else
         command ls "${@}"
@@ -286,8 +289,17 @@ function hermes::__setup_aliases() {
 
 function hermes::__setup_signal_handlers() {
   __HERMES__SHELLS_TO_UPDATE=${XDG_RUNTIME_DIR:-/tmp}/hermes-${UID}/shells
+  __HERMES__SIGNAL_HANDLERS_SIGUSR2=()
+
+  local state_directory=${__HERMES__SHELLS_TO_UPDATE%/*}
   # shellcheck disable=SC2174
-  mkdir -p -m 700 "$(dirname "${__HERMES__SHELLS_TO_UPDATE}")"
+  mkdir -p -m 700 "${state_directory}"
+
+  # In `/tmp`, another user could have created the directory before us
+  if [[ ! -O ${state_directory} || -L ${state_directory} ]]; then
+    hermes::__log warn "'${state_directory}' belongs to another user - not registering for theme updates" >&2
+    return 1
+  fi
 
   # To perform cleanup of the current shell's PID, we run a dedicated script
   # when we receive the 'EXIT' signal. Not doing this is not an issue because
@@ -297,18 +309,18 @@ function hermes::__setup_signal_handlers() {
   function hermes::__signal_handler_exit() {
     [[ -r ${__HERMES__SHELLS_TO_UPDATE} ]] || return 0
 
+    # We overwrite the file in place, because other shells may already wait for
+    # the lock on it; if we replaced the file, they would register in the old one.
     # We ignore SC2094 because we fully read the file first and overwrite it
     # only afterward.
     # shellcheck disable=SC2094
     {
       flock -x -w 2 3 || return 0
-      grep -vxF -- "${$}" <&3 >"${__HERMES__SHELLS_TO_UPDATE}.exit" || :
-      # shellcheck disable=SC2217
-      mv --force "${__HERMES__SHELLS_TO_UPDATE}.exit" "${__HERMES__SHELLS_TO_UPDATE}" < /dev/null
+      local pids
+      pids=$(grep -vxF -- "${$}" <&3 || :)
+      printf '%s' "${pids:+${pids}$'\n'}" >"${__HERMES__SHELLS_TO_UPDATE}"
     } 3< "${__HERMES__SHELLS_TO_UPDATE}"
   }
-
-  __HERMES__SIGNAL_HANDLERS_SIGUSR2=()
 
   trap hermes::switch_theme SIGUSR2
   trap hermes::__signal_handler_exit EXIT
@@ -364,7 +376,8 @@ function hermes::__setup_theme() {
 
   if hermes::__evaluates_to_true HERMES_OVERRIDE_COLORS_FLYLINE \
   && [[ -s ${HOME}/.local/lib/libflyline.so ]]; then
-    eval "$(dircolors --bourne-shell || :)" # LS_COLORS for coloring completions
+    # shellcheck source=/dev/null
+    source <(dircolors --bourne-shell || :) # LS_COLORS for coloring completions
 
     __HERMES__FLYLINE_BASE_COLORS=(
       recognised-command='green'
@@ -445,7 +458,7 @@ function hermes::__export_colors() {
       return
     fi
 
-    [[ ! -v TERM && ${TERM:-} == dumb ]] && return
+    [[ ${TERM:-dumb} == dumb ]] && return
     [[ ! -r /dev/tty || ! -w /dev/tty ]] && return
 
     read -r -t 0 < /dev/tty && return
@@ -592,13 +605,18 @@ function hermes::download_latest_version() {
 
   version=$(curl --silent --show-error --fail --location \
     --write-out '%{url_effective}' --output /dev/null \
-    "${uri_base}/latest" | sed 's|.*/||')
+    "${uri_base}/latest") || return 1
+  version=${version##*/}
 
   mkdir --parents "${location%/*}"
-  curl --silent --show-error --fail --location --output "${location}" \
-    "${uri_base}/download/${version}/hermes-${version}-$(uname -m)-unknown-linux-musl"
+  if ! curl --silent --show-error --fail --location --output "${location}.new" \
+    "${uri_base}/download/${version}/hermes-${version}-$(uname -m)-unknown-linux-musl"; then
+    rm --force "${location}.new"
+    return 1
+  fi
 
-  chmod +x "${location}"
+  chmod +x "${location}.new"
+  mv --force "${location}.new" "${location}"
 }
 
 function hermes::__main() {
@@ -630,6 +648,8 @@ function hermes::__main() {
   done
 
   if [[ -n ${__HERMES__TYPEAHEAD:-} ]]; then
+    # We put typed lines into the history instead of executing them, because
+    # they are read from the terminal and might not (only) stem from the user.
     local __typeahead=${__HERMES__TYPEAHEAD}
     local __line
     unset __HERMES__TYPEAHEAD
@@ -639,7 +659,7 @@ function hermes::__main() {
     while [[ ${__typeahead} == *$'\n'* ]]; do
       __line=${__typeahead%%$'\n'*}
       __typeahead=${__typeahead#*$'\n'}
-      [[ -n ${__line} ]] && builtin eval "${__line}"
+      [[ -n ${__line} ]] && builtin history -s "${__line}"
     done
     [[ -z ${__typeahead} ]] || builtin history -s "${__typeahead}"
   fi

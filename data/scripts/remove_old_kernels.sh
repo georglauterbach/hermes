@@ -17,14 +17,27 @@ function purge_old_config_files() {
   fi
 }
 
+# Print all packages whose name contains `${1}` and that are older than the
+# version `${2}`. If no package has this version, we cannot tell which packages
+# are older, so we print nothing instead of everything.
+function packages_older_than() {
+  local PACKAGES
+  PACKAGES=$(dpkg --list | awk -v NAME="${1}" 'index($2, NAME) {print $2}' | sort -V)
+
+  if [[ ${PACKAGES} != *"${2}"* ]]; then
+    echo "WARN  No '${1}' package for version '${2}' found - not purging any of them" >&2
+    return 0
+  fi
+
+  sed -n "/${2}/q;p" <<< "${PACKAGES}"
+}
+
 function purge_old_kernels() {
   local CURRENT_KERNEL_VERSION OLD_LINUX_IMAGES OLD_LINUX_HEADERS
 
   CURRENT_KERNEL_VERSION=$(uname -r | sed -E "s/([0-9.-]*)-([^0-9]+)/\1/")
-  readarray -t OLD_LINUX_IMAGES  < <(dpkg --list | grep 'linux-image'   | awk '{print $2}' \
-    | sort -V | sed -n "/$(uname -r)/q;p")
-  readarray -t OLD_LINUX_HEADERS < <(dpkg --list | grep 'linux-headers' | awk '{print $2}' \
-    | sort -V | sed -n "/${CURRENT_KERNEL_VERSION}/q;p")
+  readarray -t OLD_LINUX_IMAGES  < <(packages_older_than linux-image "$(uname -r)")
+  readarray -t OLD_LINUX_HEADERS < <(packages_older_than linux-headers "${CURRENT_KERNEL_VERSION}")
 
   apt-get --yes purge "${OLD_LINUX_IMAGES[@]}" "${OLD_LINUX_HEADERS[@]}"
   apt-get --yes autoremove --purge

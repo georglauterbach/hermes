@@ -74,39 +74,52 @@ fn main() {
         log_and_exit_with_error("Could not locate home directory");
     };
 
-    let mut archive = ::tar::Archive::new(::liblzma::read::XzDecoder::new(ARCHIVE));
+    if let Err(error) = unpack(
+        ::liblzma::read::XzDecoder::new(ARCHIVE),
+        &home_directory,
+        arguments.force,
+        exclude_pattern.as_ref(),
+    ) {
+        log_and_exit_with_error(&error);
+    }
+
+    ::tracing::info!("Finished");
+}
+
+/// Unpack the `.tar` archive read from `archive` into `home_directory`
+///
+/// Existing files are only overwritten with `force`. Files whose
+/// path matches `exclude_pattern` are not unpacked.
+fn unpack(
+    archive: impl ::std::io::Read,
+    home_directory: &::std::path::Path,
+    force: bool,
+    exclude_pattern: Option<&::regex::Regex>,
+) -> Result<(), String> {
+    let mut archive = ::tar::Archive::new(archive);
     archive.set_preserve_permissions(true);
     archive.set_preserve_mtime(true);
-    archive.set_unpack_xattrs(true);
 
-    let Ok(entries) = archive.entries() else {
-        log_and_exit_with_error("Could not turn archive into iterator over entries");
-    };
+    let entries = archive
+        .entries()
+        .map_err(|error| format!("Could not turn archive into iterator over entries: {error}"))?;
 
     for entry in entries {
-        let mut entry = match entry {
-            Ok(entry) => entry,
-            Err(error) => {
-                log_and_exit_with_error(&format!("Could not get entry from archive: {error}"));
-            }
-        };
+        let mut entry =
+            entry.map_err(|error| format!("Could not get entry from archive: {error}"))?;
 
-        let entry_path_str = match entry.path() {
-            Ok(path) => path.to_string_lossy().to_string(),
-            Err(error) => {
-                log_and_exit_with_error(&format!("Could get acquire path of entry: '{error}'"));
-            }
-        };
+        let entry_path = entry
+            .path()
+            .map_err(|error| format!("Could not get path of entry: {error}"))?
+            .into_owned();
 
-        let local_path = home_directory.join(&entry_path_str);
+        let local_path = home_directory.join(&entry_path);
 
         if local_path.is_dir() {
             continue;
         }
 
-        if let Some(exclude_pattern) = &exclude_pattern
-            && exclude_pattern.is_match(&local_path.to_string_lossy())
-        {
+        if exclude_pattern.is_some_and(|pattern| pattern.is_match(&local_path.to_string_lossy())) {
             ::tracing::info!(
                 "Not unpacking '{}' because of exclude pattern",
                 local_path.display()
@@ -114,26 +127,80 @@ fn main() {
             continue;
         }
 
-        if !arguments.force && local_path.exists() {
+        if !force && local_path.exists() {
             ::tracing::info!("Not overwriting '{}'", local_path.display());
             continue;
         }
 
-        if let Some(parent) = local_path.parent()
-            && let Err(error) = ::std::fs::create_dir_all(parent)
-        {
-            log_and_exit_with_error(&format!(
-                "Could not create parent directory for new file '{error}'"
-            ));
+        if let Some(parent) = local_path.parent() {
+            ::std::fs::create_dir_all(parent).map_err(|error| {
+                format!("Could not create parent directory for new file: {error}")
+            })?;
         }
 
-        if let Err(error) = entry.unpack(&local_path) {
-            log_and_exit_with_error(&format!(
-                "Could not unpack entry '{entry_path_str}' to '{}': {error}",
+        entry.unpack(&local_path).map_err(|error| {
+            format!(
+                "Could not unpack entry '{}' to '{}': {error}",
+                entry_path.display(),
                 local_path.display()
-            ));
-        }
+            )
+        })?;
     }
 
-    ::tracing::info!("Finished");
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use ::std::fs;
+
+    /// Unpack an archive with the files `a` and `b` (content: `new`) into a
+    /// directory where `a` (content: `old`) exists; return the content of both
+    fn unpack(name: &str, force: bool, exclude: Option<&str>) -> (String, Option<String>) {
+        let mut builder = ::tar::Builder::new(Vec::new());
+        for path in [".config/a", ".config/b"] {
+            let mut header = ::tar::Header::new_gnu();
+            header.set_size(3);
+            header.set_mode(0o644);
+            builder
+                .append_data(&mut header, path, &b"new"[..])
+                .expect("archive is written to memory");
+        }
+        let archive = builder.into_inner().expect("archive is written to memory");
+
+        let home =
+            ::std::env::temp_dir().join(format!("hermes-test-{}-{name}", ::std::process::id()));
+        let config = home.join(".config");
+        fs::create_dir_all(&config).expect("temporary directory is writable");
+        fs::write(config.join("a"), "old").expect("temporary directory is writable");
+
+        let exclude = exclude.map(|regex| ::regex::Regex::new(regex).expect("regex is valid"));
+        super::unpack(archive.as_slice(), &home, force, exclude.as_ref())
+            .expect("archive can be unpacked");
+
+        let content = (
+            fs::read_to_string(config.join("a")).expect("file existed before"),
+            fs::read_to_string(config.join("b")).ok(),
+        );
+        fs::remove_dir_all(home).expect("temporary directory is writable");
+        content
+    }
+
+    #[test]
+    fn keeps_existing_files_by_default() {
+        let content = unpack("default", false, None);
+        assert_eq!(content, ("old".to_owned(), Some("new".to_owned())));
+    }
+
+    #[test]
+    fn overwrites_existing_files_with_force() {
+        let content = unpack("force", true, None);
+        assert_eq!(content, ("new".to_owned(), Some("new".to_owned())));
+    }
+
+    #[test]
+    fn skips_excluded_files_even_with_force() {
+        let content = unpack("exclude", true, Some("/(a|b)$"));
+        assert_eq!(content, ("old".to_owned(), None));
+    }
 }

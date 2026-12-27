@@ -111,7 +111,8 @@ pub async fn symlink_configuration_directory(
             .context("Could not create archive directory")?;
     }
 
-    if config_directory.exists() {
+    // `exists` follows symbolic links and is `false` for dangling ones
+    if config_directory.is_symlink() {
         ::std::fs::remove_file(&config_directory)
             .with_context(|| format!("Could not delete {}", config_directory.display()))?;
     }
@@ -331,9 +332,9 @@ pub mod programs {
             let archive_file =
                 download_directory.join(format!("{}{}", self.name, self.download_archive_type));
 
-            let archive = if archive_file.exists() {
+            let archive: ::bytes::Bytes = if archive_file.exists() {
                 println!("Reading already existing archive for '{}'", self.name);
-                ::tokio::fs::read(archive_file)
+                ::tokio::fs::read(&archive_file)
                     .await
                     .context("Could not read archive")?
                     .into()
@@ -355,12 +356,23 @@ pub mod programs {
                     .await
                     .context("Could not convert response into bytes")?;
 
-                ::tokio::fs::write(archive_file, &response)
+                verify_checksum(&self.download_uri, &response)?;
+
+                // An interrupted write must not leave an incomplete archive that
+                // looks complete, hence we write to a temporary file first.
+                let partial_file = download_directory.join("partial");
+                ::tokio::fs::write(&partial_file, &response)
                     .await
                     .context("Could not write archive to disk")?;
+                ::tokio::fs::rename(&partial_file, &archive_file)
+                    .await
+                    .context("Could not move archive to its final location")?;
 
-                response
+                return Ok(response);
             };
+
+            verify_checksum(&self.download_uri, &archive)
+                .with_context(|| format!("Delete '{}' to retry", archive_file.display()))?;
 
             Ok(archive)
         }
@@ -371,10 +383,8 @@ pub mod programs {
             archive: ::bytes::Bytes,
             asset_directory: &::std::path::Path,
         ) -> ::anyhow::Result<::std::path::PathBuf> {
-            let directory_extracted = asset_directory
-                .join("extracted")
-                .join(self.name)
-                .join(self.version);
+            let base_directory = asset_directory.join("extracted").join(self.name);
+            let directory_extracted = base_directory.join(self.version);
 
             if directory_extracted.exists() {
                 println!("Archive for '{}' already unpacked", self.name);
@@ -383,48 +393,49 @@ pub mod programs {
 
             println!("Unpacking archive for '{}'", self.name);
 
+            // We unpack into a temporary directory first, so that an error or an
+            // interruption never leaves an incomplete directory that looks complete.
+            let directory_partial = base_directory.join(format!("{}.partial", self.version));
+            if directory_partial.exists() {
+                ::tokio::fs::remove_dir_all(&directory_partial)
+                    .await
+                    .context("Could not remove leftovers of a previous extraction")?;
+            }
+
+            ::tokio::fs::create_dir_all(&directory_partial)
+                .await
+                .context("Could not create directory to unpack archive into")?;
+
             match self.download_archive_type {
                 ArchiveType::Uncompressed => {
-                    use ::tokio::io::AsyncWriteExt as _;
+                    use ::std::os::unix::fs::PermissionsExt as _;
 
-                    match tokio::fs::create_dir_all(&directory_extracted).await {
-                        Ok(()) => {
-                            tokio::fs::OpenOptions::new()
-                                .create(true)
-                                .truncate(true)
-                                .write(true)
-                                .mode(0o755)
-                                .open(directory_extracted.join(self.name))
-                                .await?
-                                .write_all(&archive)
-                                .await
-                        }
-                        error => error,
-                    }
+                    let file = directory_partial.join(self.name);
+                    ::tokio::fs::write(&file, &archive)
+                        .await
+                        .context("Could not write file")?;
+                    ::tokio::fs::set_permissions(&file, ::std::fs::Permissions::from_mode(0o755))
+                        .await
+                        .context("Could not make file executable")?;
                 }
                 ArchiveType::TarGz => {
                     let mut tar_archive =
                         ::tar::Archive::new(::flate2::read::GzDecoder::new(&archive[..]));
                     tar_archive.set_preserve_permissions(true);
                     tar_archive.set_preserve_mtime(true);
-                    tar_archive.set_unpack_xattrs(true);
-                    tar_archive.unpack(&directory_extracted)
+                    tar_archive
+                        .unpack(&directory_partial)
+                        .context("Could not unpack .tar.gz archive")?;
                 }
-                ArchiveType::Zip => ::zip::ZipArchive::new(std::io::Cursor::new(&archive[..]))
+                ArchiveType::Zip => ::zip::ZipArchive::new(::std::io::Cursor::new(&archive[..]))
                     .context("Could not build ZIP archive reader - ZIP malformed?")?
-                    .extract(&directory_extracted)
-                    .map_err(::std::io::Error::other),
+                    .extract(&directory_partial)
+                    .context("Could not unpack .zip archive")?,
             }
-            .with_context(|| format!("Could not unpack {} archive", self.download_archive_type))
-            .map_err(|error| {
-                if let Err(error) = ::std::fs::remove_dir_all(&directory_extracted)
-                    .context("Could not clean up extracted directory after error")
-                {
-                    error
-                } else {
-                    error
-                }
-            })?;
+
+            ::tokio::fs::rename(&directory_partial, &directory_extracted)
+                .await
+                .context("Could not move unpacked archive to its final location")?;
 
             Ok(directory_extracted)
         }
@@ -456,7 +467,8 @@ pub mod programs {
                         format!("Could not create directory to put '{}' in", to.display())
                     })?;
 
-                if to.exists() {
+                // `exists` follows symbolic links and is `false` for dangling ones
+                if to.is_symlink() {
                     tokio::fs::remove_file(to).await.with_context(|| {
                         format!("Could not remove existing symbolic link '{}'", to.display())
                     })?;
@@ -504,6 +516,37 @@ pub mod programs {
         }
     }
 
+    /// The expected SHA-256 checksums of all downloads in the format
+    /// `<CHECKSUM>  <URI>`
+    const CHECKSUMS: &str = include_str!("../checksums.txt");
+
+    /// Verify that `data`, which was downloaded from `uri`, has the
+    /// checksum that is recorded in [`CHECKSUMS`]
+    fn verify_checksum(uri: &str, data: &[u8]) -> ::anyhow::Result<()> {
+        use ::sha2::Digest as _;
+        use ::std::fmt::Write as _;
+
+        let mut actual = String::new();
+        for byte in ::sha2::Sha256::digest(data) {
+            write!(actual, "{byte:02x}")?;
+        }
+
+        let expected = CHECKSUMS
+            .lines()
+            .filter_map(|line| line.split_once("  "))
+            .find_map(|(checksum, entry)| (entry == uri).then_some(checksum));
+
+        match expected {
+            Some(expected) if expected == actual => Ok(()),
+            Some(expected) => {
+                ::anyhow::bail!("Checksum mismatch for '{uri}': expected {expected}, got {actual}")
+            }
+            None => ::anyhow::bail!(
+                "No checksum for '{uri}' - check the download and add this line to checksums.txt:\n{actual}  {uri}"
+            ),
+        }
+    }
+
     /// Download a separate completion script for Bash
     async fn download_completion_script(
         name: &str,
@@ -535,7 +578,7 @@ pub mod programs {
         format!(".local/lib/{and}")
     }
 
-    /// A helper to easily compute `.local/lib/` + `and`
+    /// A helper to easily compute `.local/share/` + `and`
     fn local_share(and: &str) -> String {
         format!(".local/share/{and}")
     }
@@ -956,5 +999,30 @@ pub mod programs {
         Program::new(name, version, archive_type, uri, Entries::Specific(entries))
             .process(architecture)
             .await
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::verify_checksum;
+
+        #[test]
+        fn rejects_wrong_and_unknown_downloads() {
+            let uri = super::CHECKSUMS
+                .lines()
+                .find_map(|line| line.split_once("  "))
+                .map(|(_, uri)| uri)
+                .expect("there is at least one checksum");
+
+            let mismatch = verify_checksum(uri, b"tampered").expect_err("data is wrong");
+            assert!(mismatch.to_string().contains("Checksum mismatch"));
+
+            let unknown = verify_checksum("https://example.com", b"").expect_err("URI is unknown");
+            // the SHA-256 checksum of empty input
+            assert!(
+                unknown
+                    .to_string()
+                    .contains("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")
+            );
+        }
     }
 }

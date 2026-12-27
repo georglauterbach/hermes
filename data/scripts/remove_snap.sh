@@ -13,10 +13,17 @@ if command -v snap &>/dev/null; then
 
   killall snap &>/dev/null || :
 
-  until [[ $(snap list 2>&1 || :) == 'No snaps'*'installed'* ]]; do
+  PREVIOUS=
+  until INSTALLED=$(snap list 2>&1 || :); [[ ${INSTALLED} == 'No snaps'*'installed'* ]]; do
+    if [[ ${INSTALLED} == "${PREVIOUS}" ]]; then
+      echo "ERROR Could not remove all snaps: ${INSTALLED}" >&2
+      exit 1
+    fi
+    PREVIOUS=${INSTALLED}
+
     while read -r SNAP _; do
       snap remove --purge "${SNAP}" &>/dev/null || :
-    done < <(snap list |& tail -n +2 || :)
+    done < <(tail -n +2 <<< "${INSTALLED}")
   done
 
   systemctl stop snapd.service snapd.socket
