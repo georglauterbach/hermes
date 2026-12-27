@@ -13,25 +13,30 @@ fi
 function download() {
   local download_uri=${1:?download URI required}
 
-  if command -v curl &>/dev/null; then
+  if command -v wget &>/dev/null; then
+    wget \
+      --https-only \
+      --execute use_proxy=on \
+      --execute http_proxy=http://127.0.0.1:1 \
+      --secure-protocol=TLSv1_3 \
+      --no-cookies \
+      --quiet \
+      --output-document=- \
+      "${download_uri}"
+  elif command -v curl &>/dev/null; then
     curl \
       --proto '=https' \
+      --proto-redir '=https' \
       --tlsv1.3 \
       --silent \
       --show-error \
-      --fail \
       --location \
       --connect-timeout 30 \
+      --fail \
       --max-time 300 \
       "${download_uri}"
-  elif command -v wget &>/dev/null; then
-    wget \
-      --https-only \
-      --secure-protocol=PFS \
-      --output-document=- \
-      "${download_uri}"
   else
-    echo "ERROR Neither 'curl' nor 'wget' is available" >&2
+    echo "ERROR Neither 'wget' nor 'curl' is available" >&2
     return 1
   fi
 }
@@ -56,9 +61,9 @@ function download_gh() {
   basename="gh_${version}_linux_${ARCHITECTURE}"
 
   case "${ARCHITECTURE}" in
-    amd64) checksum='09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f691e' ;;
-    arm64) checksum='46bb1b078dc84ce817b6a14dc1eeb3e1d7c7e6c16f61a84b73ed8a2f4466df02' ;;
-    *) echo "ERROR No checksum for architecture '${ARCHITECTURE}'" >&2 ; return 1 ;;
+    ( amd64 ) checksum='09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f691e' ;;
+    ( arm64 ) checksum='46bb1b078dc84ce817b6a14dc1eeb3e1d7c7e6c16f61a84b73ed8a2f4466df02' ;;
+    ( * ) echo "ERROR No checksum for architecture '${ARCHITECTURE}'" >&2 ; return 1 ;;
   esac
 
   echo "INFO  Downloading GitHub CLI 'gh' version ${version}"
@@ -75,9 +80,9 @@ function download_glab() {
   basename="glab_${version}_linux_${ARCHITECTURE}"
 
   case "${ARCHITECTURE}" in
-    amd64) checksum='122d79b077a23cebe169e9fc529b2fb94dcb7591babf9dfd6ece0ef32ef12b3c' ;;
-    arm64) checksum='1ba946e3599f9a32ffde4726c11aa9a24e7640ae80c6933a03e754e5600767b5' ;;
-    *) echo "ERROR No checksum for architecture '${ARCHITECTURE}'" >&2 ; return 1 ;;
+    ( amd64 ) checksum='122d79b077a23cebe169e9fc529b2fb94dcb7591babf9dfd6ece0ef32ef12b3c' ;;
+    ( arm64 ) checksum='1ba946e3599f9a32ffde4726c11aa9a24e7640ae80c6933a03e754e5600767b5' ;;
+    ( * ) echo "ERROR No checksum for architecture '${ARCHITECTURE}'" >&2 ; return 1 ;;
   esac
 
   echo "INFO  Downloading GitLab CLI 'glab' version ${version}"
