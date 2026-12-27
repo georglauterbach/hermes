@@ -1,6 +1,6 @@
 #! /usr/bin/env bash
 
-# cSpell: ignore gh glab tlsv1.3
+# cSpell: ignore gh glab redir tlsv1.3
 
 set -eE -u -o pipefail
 shopt -s inherit_errexit
