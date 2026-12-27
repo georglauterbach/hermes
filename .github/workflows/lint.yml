@@ -20,19 +20,23 @@ jobs:
   code:
     name: Code
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Run Linter
-        uses: georglauterbach/linter@v0.6.4
+        uses: georglauterbach/linter@v0.6.5
         env:
           CONFIG_FILE_ZIZMOR: .github/linter/zizmor.yaml
 
   spelling:
     name: Spelling
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+
     steps:
       - name: Checkout
         uses: actions/checkout@v7
