@@ -41,14 +41,15 @@ jobs:
           apt-get --yes install binutils-aarch64-linux-gnu gcc gcc-aarch64-linux-gnu musl-tools pkg-config zstd
 
       - name: Build Artifacts
+        env:
+          TAG: ${{ github.ref_name }}
         run: |
           cd code
 
           cargo run --package cupid -- --architecture x86-64
           cargo run --package cupid -- --architecture aarch64
 
-          readonly VERSION=${{ github.ref_name }}
-          sed -i -E "s/^(version =).*/\1 \"${VERSION#v}\"/" Cargo.toml
+          sed -i -E "s/^(version =).*/\1 \"${TAG#v}\"/" Cargo.toml
 
           rustup target add x86_64-unknown-linux-musl
           export CARGO_BUILD_TARGET=x86_64-unknown-linux-musl
@@ -64,14 +65,14 @@ jobs:
           mkdir -p .artifacts
 
           mv ../../.assets/x86_64/archive.tar.xz \
-            .artifacts/hermes-${{ github.ref_name }}-x86_64.tar.xz
+            ".artifacts/hermes-${TAG}-x86_64.tar.xz"
           mv x86_64-unknown-linux-musl/release/hermes \
-            .artifacts/hermes-${{ github.ref_name }}-x86_64-unknown-linux-musl
+            ".artifacts/hermes-${TAG}-x86_64-unknown-linux-musl"
 
           mv ../../.assets/aarch64/archive.tar.xz \
-            .artifacts/hermes-${{ github.ref_name }}-aarch64.tar.xz
+            ".artifacts/hermes-${TAG}-aarch64.tar.xz"
           mv aarch64-unknown-linux-musl/release/hermes \
-            .artifacts/hermes-${{ github.ref_name }}-aarch64-unknown-linux-musl
+            ".artifacts/hermes-${TAG}-aarch64-unknown-linux-musl"
 
       - name: Publish Artifacts
         uses: softprops/action-gh-release@v3

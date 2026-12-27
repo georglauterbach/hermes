@@ -13,6 +13,7 @@ This project delivers programs and configuration for the command line.
 |`code/`|contains the source code|
 |`code/Cargo.toml`|Rust package manifest|
 |`code/cupid/`|the helper that collects all of hermes' programs and bundles them|
+|`code/cupid/checksums.txt`|the expected SHA-256 checksums of all downloads; `cupid` prints the new line when a version changes|
 |`code/src/`|hermes' actual source code|
 |`data`|contains all configuration file and notes|
 |`data/home/.config/`|all programs' configuration files that hermes ships|
@@ -44,9 +45,10 @@ The project is linted with clippy. The lint rules are very strict. Run the linte
 
 ```console
 $ cd code
-$ cargo clippy --workspace --quiet --all-features -- -D warnings
+$ cargo clippy --workspace --quiet --all-targets --all-features -- -D warnings
 $ cargo fmt --all -- --check
 $ cargo doc --workspace --quiet --no-deps --document-private-items
+$ cargo test --workspace --quiet --all-features
 ```
 
 The project also uses [EditorConfig](https://editorconfig.org/) for general-purpose style-enforcement.

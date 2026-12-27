@@ -364,6 +364,7 @@ dependencies = [
  "flate2",
  "liblzma",
  "reqwest",
+ "sha2",
  "tar",
  "tokio",
  "zip",

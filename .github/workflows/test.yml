@@ -29,9 +29,6 @@ jobs:
     runs-on: ubuntu-latest
     container: docker.io/rust:1.100.1-slim-trixie
 
-    permissions:
-      contents: write # Required to checkout the repository and push to a release
-
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -45,17 +42,18 @@ jobs:
           cd code
 
           cargo fmt    --all                              -- --check
-          cargo clippy --workspace --quiet --all-features -- -D warnings
+          cargo clippy --workspace --quiet --all-targets --all-features -- -D warnings
           cargo doc    --workspace --quiet --no-deps --document-private-items
+          cargo test   --workspace --quiet --all-features
 
       - name: Install Packages
-        if: startsWith(github.ref, 'main')
+        if: github.ref == 'refs/heads/main'
         run: |
           apt-get --yes --quiet=2 update
           apt-get --yes install binutils-aarch64-linux-gnu gcc gcc-aarch64-linux-gnu musl-tools pkg-config zstd
 
       - name: Build
-        if: startsWith(github.ref, 'main')
+        if: github.ref == 'refs/heads/main'
         run: |
           mkdir --parents .assets/x86_64
           touch           .assets/x86_64/archive.tar.xz

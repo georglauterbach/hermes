@@ -6,29 +6,34 @@ _hermes_ installs [programs](#programs) and configuration files for the command 
 
 > [!tip]
 >
-> You do not need to manually save the `hermes::download_latest` function once you ran and source hermes because hermes exports it for you.
+> You do not need to manually save the `hermes::download_latest_version` function: once you ran and source hermes, hermes provides it for you.
 
 ```bash
 # Download the latest version of hermes and
 # place hermes at ${HOME}/.local/bin/hermes
-function hermes::download_latest() {
+function hermes::download_latest_version() {
   local HERMES="${HOME}/.local/bin/hermes"
   local RELEASE_URI_BASE='https://github.com/georglauterbach/hermes/releases'
   local VERSION
 
   VERSION=$(curl --silent --show-error --fail --location \
     --write-out '%{url_effective}' --output /dev/null    \
-    "${RELEASE_URI_BASE}/latest" | sed 's|.*/||')
+    "${RELEASE_URI_BASE}/latest") || return 1
+  VERSION=${VERSION##*/}
 
   mkdir --parents "$(dirname "${HERMES}")"
-  curl --silent --show-error --fail --location --output "${HERMES}" \
-    "${RELEASE_URI_BASE}/download/${VERSION}/hermes-${VERSION}-$(uname -m)-unknown-linux-musl"
+  if ! curl --silent --show-error --fail --location --output "${HERMES}.new" \
+    "${RELEASE_URI_BASE}/download/${VERSION}/hermes-${VERSION}-$(uname -m)-unknown-linux-musl"; then
+    rm --force "${HERMES}.new"
+    return 1
+  fi
 
-  chmod +x "${HERMES}"
+  chmod +x "${HERMES}.new"
+  mv --force "${HERMES}.new" "${HERMES}"
 }
 
-hermes::download_latest     # download hermes
-"${HOME}/.local/bin/hermes" # execute hermes
+# download and execute hermes
+hermes::download_latest_version && "${HOME}/.local/bin/hermes"
 ```
 
 ## Additional Setup
@@ -74,7 +79,7 @@ _hermes_ installs additional programs into `${HOME}/.local/bin/`.
 
 - [_bat_](https://github.com/sharkdp/bat)
   - `cat` with syntax highlighting and git integration
-  - enabled with `HERMES_INIT_BAT`, override `cat` with `HERMES_OVERRIDE_CAT_WITH_BAT`
+  - enabled with `HERMES_INIT_BAT`, override `cat` with `HERMES_OVERRIDE_CAT_WITH_BAT` and `less` with `HERMES_OVERRIDE_LESS_WITH_BAT`
   - enable coloring with `HERMES_OVERRIDE_COLORS_BAT`
   - create the theme cache with `bat cache --clear ; bat cache --build`
 - [_btop_](https://github.com/aristocratos/btop)
@@ -84,6 +89,7 @@ _hermes_ installs additional programs into `${HOME}/.local/bin/`.
 - [_delta_](https://github.com/dandavison/delta)
   - syntax-highlighting pager for `git`, `diff`, `grep`, and `blame` output
   - override `diff` with `HERMES_OVERRIDE_DIFF_WITH_DELTA`
+  - enable coloring with `HERMES_OVERRIDE_COLORS_DELTA`
 - [_dust_](https://github.com/bootandy/dust)
   - a more intuitive version of `du`
 - [_dysk_](https://github.com/Canop/dysk)
@@ -94,7 +100,6 @@ _hermes_ installs additional programs into `${HOME}/.local/bin/`.
   - override colors for punctuation with `HERMES_OVERRIDE_COLORS_EZA`
 - [_fd_](https://github.com/sharkdp/fd)
   - fast, modern alternative to `find`
-  - override `find` with `HERMES_OVERRIDE_FIND_WITH_FD`
 - [_flyline_](https://github.com/HalFrgrd/flyline)
   - a Bash plugin to replace readline for a modern line editing experience
   - enabled with `HERMES_INIT_FLYLINE`
@@ -107,12 +112,10 @@ _hermes_ installs additional programs into `${HOME}/.local/bin/`.
   - enable coloring with `HERMES_OVERRIDE_COLORS_FZF`
 - [_jaq_](https://github.com/01mf02/jaq)
   - a `jq` clone focussed on correctness, speed, and simplicity
-  - override `jq` with `HERMES_OVERRIDE_JQ_WITH_JAQ`
 - [_just_](https://github.com/casey/just)
   - just a command runner
 - [_ripgrep_](https://github.com/BurntSushi/ripgrep)
   - fast, modern alternative to `grep`
-  - override `grep` with `HERMES_OVERRIDE_GREP_WITH_RIPGREP`
 - [_shellcheck_](https://github.com/koalaman/shellcheck)
   - static analysis tool for shell scripts
 - [_starship_](https://github.com/starship/starship)

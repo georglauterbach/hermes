@@ -12,14 +12,29 @@ words:
 ignoreWords:
   - binutils
   - bootctl
+  - colorfgbg
+  - dircolors
   - efibootmgr
+  - evergruv
+  - flycomp
   - forgejo
+  - gsettings
+  - icanon
+  - ight
+  - ignoreboth
+  - isig
   - killall
   - libflyline
+  - manroffopt
   - perfmon
+  - pids
+  - recognised
   - reflog
   - setcap
+  - sigusr
   - softprops
+  - stty
   - uefi
+  - unrecognised
   - xattrs
   - zizmor
