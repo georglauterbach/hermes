@@ -4,8 +4,8 @@
 54268ab4643c00a290a29b0086066d64b3f56236dd805ec64629a86f9bd29fd0  https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-x86_64-unknown-linux-musl.tar.gz
 1017a880c83cd37d9794c1ab2b02937b21dce2bd0684965cf7e787c7b6593b31  https://github.com/Canop/dysk/releases/download/v3.8.2/dysk-v3.8.2-aarch64-unknown-linux-musl.tar.gz
 c049d9cf17ad06fcf9f1d4cf0cfca9f7d04aceaf0d800f0c300c058aa81390a3  https://github.com/Canop/dysk/releases/download/v3.8.2/dysk-v3.8.2-x86_64-unknown-linux-musl.tar.gz
-4bd49880574d7ab5700fee579b7131fc7caae468d36d391e2986cb370d1a7816  https://github.com/HalFrgrd/flyline/releases/download/v1.11.0/libflyline-v1.11.0-aarch64-unknown-linux-gnu.tar.gz
-40b30c88aabc8baf23e547af9ffd3388cbfa4b044df1ab53f2ba997a66bf436a  https://github.com/HalFrgrd/flyline/releases/download/v1.11.0/libflyline-v1.11.0-x86_64-unknown-linux-gnu.tar.gz
+499c34d195b877059ac9c6441fb3f2ff7317a552c26a74d373aa42f4da2034c7  https://github.com/HalFrgrd/flyline/releases/download/v1.12.0/libflyline-v1.12.0-aarch64-unknown-linux-gnu.tar.gz
+588231a3f05d9bd9b5146f4b641eb46c24f392734a4bd1e2f6a75e1df668a200  https://github.com/HalFrgrd/flyline/releases/download/v1.12.0/libflyline-v1.12.0-x86_64-unknown-linux-gnu.tar.gz
 e45793bd38b9ef8aedfda080180a8e34a34ff09a66b0c01f4c610d7ef0ee1bf5  https://github.com/ajeetdsouza/zoxide/releases/download/v0.11.0/zoxide-0.11.0-aarch64-unknown-linux-musl.tar.gz
 566b8401ac2bf1bb8e3c7f823fc7061624b86ad330862ba99bcebd478dce19b0  https://github.com/ajeetdsouza/zoxide/releases/download/v0.11.0/zoxide-0.11.0-x86_64-unknown-linux-musl.tar.gz
 95328e26ab08f42033af26628e2d169206a5a420f35669ce17459ef85114c14c  https://github.com/aristocratos/btop/releases/download/v1.4.8/btop-aarch64-unknown-linux-musl.tar.gz

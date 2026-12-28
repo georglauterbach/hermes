@@ -132,6 +132,8 @@ function hermes::__setup_prompt() {
     flyline key bind Alt+Shift+Right  always=moveRightOneWordExtendSelection
     flyline key bind Right \
       inlineSuggestionAvailable+cursorAtEnd+!tabCompletionMultiColAvailable=inlineSuggestionAccept
+    flyline key bind Right \
+      tabCompletionPreviewAvailable+cursorAtEnd+!tabCompletionMultiColAvailable=tabCompletionAcceptEntry
 
     flyline key bind Up               always=prevHistoryEntry
     flyline key bind Up               !cursorOnFirstLine=moveLineUp
