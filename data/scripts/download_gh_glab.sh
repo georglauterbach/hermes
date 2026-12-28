@@ -72,7 +72,7 @@ function download_gh() {
     "${basename}/bin/gh" "${checksum}"
 
   echo "INFO  Creating Bash completions for 'gh'"
-  gh completion --shell bash >"${COMPLETIONS_DIR}/gh.bash"
+  "${UNPACK_DIR}/gh" completion --shell bash >"${COMPLETIONS_DIR}/gh.bash"
 }
 
 # Install GitLab's CLI `glab`
@@ -94,7 +94,7 @@ function download_glab() {
     bin/glab "${checksum}"
 
   echo "INFO  Creating Bash completions for 'glab'"
-  gh completion --shell bash >"${COMPLETIONS_DIR}/gh.bash"
+  "${UNPACK_DIR}/glab" completion --shell bash >"${COMPLETIONS_DIR}/glab.bash"
 }
 
 ARCHITECTURE=$(dpkg --print-architecture)
