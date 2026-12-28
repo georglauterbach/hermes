@@ -70,6 +70,9 @@ function download_gh() {
   install_from_archive \
     "https://github.com/cli/cli/releases/download/v${version}/${basename}.tar.gz" \
     "${basename}/bin/gh" "${checksum}"
+
+  echo "INFO  Creating Bash completions for 'gh'"
+  gh completion --shell bash >"${COMPLETIONS_DIR}/gh.bash"
 }
 
 # Install GitLab's CLI `glab`
@@ -89,6 +92,9 @@ function download_glab() {
   install_from_archive \
     "https://gitlab.com/gitlab-org/cli/-/releases/v${version}/downloads/${basename}.tar.gz" \
     bin/glab "${checksum}"
+
+  echo "INFO  Creating Bash completions for 'glab'"
+  gh completion --shell bash >"${COMPLETIONS_DIR}/gh.bash"
 }
 
 ARCHITECTURE=$(dpkg --print-architecture)
@@ -97,6 +103,10 @@ mkdir -p "${UNPACK_DIR}"
 
 TEMPORARY_DIR=$(mktemp --directory)
 trap 'rm --recursive --force -- "${TEMPORARY_DIR:?}"' EXIT
+
+COMPLETIONS_DIR="${XDG_DATA_HOME:-"${HOME}/.local/share"}/bash-completion/completions"
+readonly COMPLETIONS_DIR
+mkdir -p "${COMPLETIONS_DIR}"
 
 download_gh
 download_glab
