@@ -637,7 +637,7 @@ pub mod programs {
     /// <https://github.com/dandavison/delta>
     async fn delta(architecture: Architecture) -> ::anyhow::Result<()> {
         let name = "delta";
-        let version = "0.25.0";
+        let version = "0.26.3";
         let file = format!(
             "{name}-{version}-{architecture}-unknown-linux-{}",
             architecture.link_library()
@@ -834,7 +834,7 @@ pub mod programs {
     /// <https://github.com/01mf02/jaq>
     async fn jaq(architecture: Architecture) -> ::anyhow::Result<()> {
         let name = "jaq";
-        let version = "3.2.0";
+        let version = "3.3.0";
         let file = match architecture {
             Architecture::X86_64 => format!("{name}-{architecture}-unknown-linux-musl"),
             Architecture::Aarch64 => format!("{name}-{architecture}-unknown-linux-gnu"),
