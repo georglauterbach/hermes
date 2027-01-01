@@ -41,7 +41,7 @@ clap = {
 liblzma = { version = "0.4", default-features = false }
 tar = { version = "0.4", default-features = false }
 tokio = {
-  version = "1.54",
+  version = "1.55",
   default-features = false,
   features = [
     "fs",
